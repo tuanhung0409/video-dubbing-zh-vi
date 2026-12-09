@@ -1,0 +1,538 @@
+{
+  "id": "vdJobEvents00002",
+  "name": "Dubbing 2 · Xử lý sự kiện job",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dubbing-events",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a36a67ed-2399-5736-9488-9685159a100a",
+      "name": "Callback từ Job API",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "df6dbea9-b0aa-569d-83c7-374fa8780609"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a2861b37-8176-5837-992c-6fa18eb4f02a",
+              "name": "apiUrl",
+              "value": "={{ $env.JOB_API_URL }}",
+              "type": "string"
+            },
+            {
+              "id": "819f9676-97b5-5186-ac01-ba2b4004fb31",
+              "name": "publicUrl",
+              "value": "={{ ($env.N8N_PUBLIC_URL || 'http://localhost:5678').replace(/\\/$/, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "88f4e333-7630-51a8-bccf-e3c400ced9ca",
+              "name": "callbackToken",
+              "value": "={{ $env.N8N_CALLBACK_TOKEN }}",
+              "type": "string"
+            },
+            {
+              "id": "4ef85271-13c8-52d1-b47f-33f0483ad4cb",
+              "name": "tokenOk",
+              "value": "={{ Boolean($env.N8N_CALLBACK_TOKEN) && $json.query?.token === $env.N8N_CALLBACK_TOKEN }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "abd5d105-5385-5737-b60d-c5dc767daeb5",
+      "name": "Cấu hình",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dd309973-3a33-5b8d-90ac-fe143ea70be0",
+              "leftValue": "={{ $json.tokenOk }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4c8ad782-10e4-575e-ae09-b5a85c4e5faf",
+      "name": "Token đúng?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fa2490f6-ea79-5b7b-99bc-4daf7899a069",
+      "name": "Bỏ qua callback lạ",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const MAX_ATTEMPTS = 3;\nconst { event, job } = $json.body ?? {};\nif (!job?.id) throw new Error('Callback thiếu job');\n// The Code sandbox has no URLSearchParams: build the query by hand.\nconst query = (params) => Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');\nconst link = (path, params) => `${$json.publicUrl}/webhook/${path}?` + query({ ...params, token: $json.callbackToken });\nconst file = (name) => link('dubbing-file', { job: job.id, file: name });\nconst action = (name) => link('dubbing-review', { job: job.id, action: name });\nconst err = job.error ?? {};\nlet route = 3;\nif (event === 'awaiting_review') route = 0;\nelse if (event === 'succeeded') route = 1;\nelse if (event === 'failed' && err.retryable && (job.attempts ?? 1) < MAX_ATTEMPTS) route = 2;\nreturn {\n  json: {\n    route, event, job, maxAttempts: MAX_ATTEMPTS,\n    apiUrl: $json.apiUrl,\n    links: {\n      approve: action('approve'), cancel: action('cancel'), retry: action('retry'),\n      video: file('dubbed_video.mp4'), srtVi: file('subtitle_vi.srt'), srtZh: file('subtitle_zh.srt'),\n      translation: file('translation.json'),\n    },\n  },\n};\n"
+      },
+      "id": "2a50a707-b02d-51dd-8d64-13e8eb52f1ac",
+      "name": "Phân loại sự kiện",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 4,
+        "output": "={{ $json.route }}"
+      },
+      "id": "f2804f6f-fbfb-5f45-b28d-557490e4f885",
+      "name": "Theo loại sự kiện",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.apiUrl }}/jobs/{{ $json.job.id }}/files/translation.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.JOB_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "b76d0f64-ca82-5d3c-b8e1-3f827afaade4",
+      "name": "Lấy bản dịch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        -340
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const ev = $('Phân loại sự kiện').item.json;\nconst segments = $json.body?.segments ?? [];\nconst preview = segments.slice(0, 6).map((s, i) => `${i + 1}. ${s.original_text}\\n   → ${s.translated_text}`);\nconst lines = [\n  `📝 Chờ duyệt bản dịch: ${ev.job.source?.name}`,\n  `${segments.length} câu · model ${ev.job.metrics?.translation_model ?? '?'}`,\n  '',\n  ...preview,\n];\nif (segments.length > preview.length) lines.push(`… và ${segments.length - preview.length} câu nữa`);\nif ($json.error || $json.statusCode !== 200) lines.push('', '(Không lấy được bản dịch để xem trước)');\nlines.push('', `✅ Duyệt và lồng tiếng: ${ev.links.approve}`, `⏹ Huỷ job: ${ev.links.cancel}`, `📄 Bản dịch đầy đủ: ${ev.links.translation}`, `💬 Phụ đề VI: ${ev.links.srtVi}`);\nreturn { json: { text: lines.join('\\n'), jobId: ev.job.id } };\n"
+      },
+      "id": "300d8bb6-79c9-50e3-b570-d00442b77a6f",
+      "name": "Soạn tin chờ duyệt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const { job, links } = $json;\nconst m = job.metrics ?? {};\nconst s = m.stage_seconds ?? {};\nconst sec = (v) => (v == null ? '?' : Math.round(v) + ' s');\nconst total = ['asr', 'translate', 'dub'].reduce((a, k) => a + (s[k] ?? 0), 0);\nconst lines = [\n  `✅ Lồng tiếng xong: ${job.source?.name}`,\n  `Video ${((m.video_duration_ms ?? 0) / 1000).toFixed(1)} s · ${m.segments ?? '?'} câu`,\n  `Thời gian: ASR ${sec(s.asr)} · dịch ${sec(s.translate)} · lồng tiếng ${sec(s.dub)} · tổng ${sec(total)}`,\n  `Dịch: ${m.translation_model ?? '?'} · ${m.characters_zh ?? '?'} ký tự Trung → ${m.characters_vi ?? '?'} ký tự Việt`,\n  '',\n  `🎬 Video: ${links.video}`,\n  `💬 Phụ đề VI: ${links.srtVi}`,\n  `💬 Phụ đề ZH: ${links.srtZh}`,\n];\nreturn { json: { text: lines.join('\\n'), jobId: job.id, metrics: m } };\n"
+      },
+      "id": "78b8fe26-7bcc-5931-9c93-a15d3ed2e03e",
+      "name": "Soạn tin hoàn thành",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 60,
+        "unit": "seconds"
+      },
+      "id": "6f025397-5086-5efb-b74d-7cef5ee68b53",
+      "name": "Chờ 60 giây",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        60
+      ],
+      "webhookId": "80dc6584-3e47-55b6-8ec9-3b97878d830d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.apiUrl }}/jobs/{{ $json.job.id }}/retry",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.JOB_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "5bf57b6a-d222-52dd-a5fd-34e438a37f18",
+      "name": "Gửi lại job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        60
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const ev = $('Phân loại sự kiện').item.json;\nconst err = ev.job.error ?? {};\nconst ok = !$json.error && $json.statusCode === 200;\nconst lines = [\n  `⚠️ Job lỗi ${err.code} ở bước ${err.stage}: ${err.message}`,\n  ok\n    ? `Đã tự gửi lại (lần ${ev.job.attempts + 1}/${ev.maxAttempts}); job chạy tiếp từ bước bị lỗi.`\n    : `Tự gửi lại không được (${$json.statusCode ?? $json.error?.message}). Thử tay: ${ev.links.retry}`,\n  `File: ${ev.job.source?.name}`,\n];\nreturn { json: { text: lines.join('\\n'), jobId: ev.job.id } };\n"
+      },
+      "id": "42ba8a8f-ce67-5f06-b749-92629fb0eeb4",
+      "name": "Soạn tin thử lại",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const { job, links, event } = $json;\nif (event === 'cancelled') {\n  return { json: { text: `⏹ Đã huỷ job: ${job.source?.name}`, jobId: job.id } };\n}\nconst err = job.error ?? {};\nconst lines = [\n  `❌ Job thất bại: ${job.source?.name}`,\n  `Mã ${err.code ?? '?'} ở bước ${err.stage ?? '?'}: ${err.message ?? ''}`,\n  `Đã chạy ${job.attempts ?? 1} lần${err.retryable ? ' (đã hết lượt tự thử lại)' : ' (lỗi không tự thử lại được)'}.`,\n  `Sửa xong nguyên nhân thì chạy lại: ${links.retry}`,\n];\nreturn { json: { text: lines.join('\\n'), jobId: job.id } };\n"
+      },
+      "id": "d5af7804-b1fb-51a0-afff-7a10fab4624c",
+      "name": "Soạn tin thất bại",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cba579eb-2179-50f1-8616-e3cdbd517471",
+              "leftValue": "={{ Boolean($env.TELEGRAM_BOT_TOKEN && $env.TELEGRAM_CHAT_ID) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5e46c03a-08cc-52c8-9815-24a9bf4fa0ad",
+      "name": "Có Telegram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1800,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, text: $json.text.slice(0, 4000), disable_web_page_preview: true }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "870c52c8-eb9d-5f83-9312-7fccd4b0cd38",
+      "name": "Gửi Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2040,
+        -140
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {},
+      "id": "2ade3ef8-ddcd-5c79-ac8a-e8966e04c30a",
+      "name": "Chỉ ghi log",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2040,
+        60
+      ]
+    }
+  ],
+  "connections": {
+    "Callback từ Job API": {
+      "main": [
+        [
+          {
+            "node": "Cấu hình",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cấu hình": {
+      "main": [
+        [
+          {
+            "node": "Token đúng?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token đúng?": {
+      "main": [
+        [
+          {
+            "node": "Phân loại sự kiện",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bỏ qua callback lạ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phân loại sự kiện": {
+      "main": [
+        [
+          {
+            "node": "Theo loại sự kiện",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Theo loại sự kiện": {
+      "main": [
+        [
+          {
+            "node": "Lấy bản dịch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn tin hoàn thành",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chờ 60 giây",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn tin thất bại",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lấy bản dịch": {
+      "main": [
+        [
+          {
+            "node": "Soạn tin chờ duyệt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chờ 60 giây": {
+      "main": [
+        [
+          {
+            "node": "Gửi lại job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gửi lại job": {
+      "main": [
+        [
+          {
+            "node": "Soạn tin thử lại",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có Telegram?": {
+      "main": [
+        [
+          {
+            "node": "Gửi Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chỉ ghi log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soạn tin chờ duyệt": {
+      "main": [
+        [
+          {
+            "node": "Có Telegram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soạn tin hoàn thành": {
+      "main": [
+        [
+          {
+            "node": "Có Telegram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soạn tin thử lại": {
+      "main": [
+        [
+          {
+            "node": "Có Telegram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soạn tin thất bại": {
+      "main": [
+        [
+          {
+            "node": "Có Telegram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "errorWorkflow": "vdErrorAlert0000"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
