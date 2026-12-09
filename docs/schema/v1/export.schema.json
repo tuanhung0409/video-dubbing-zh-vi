@@ -1,0 +1,90 @@
+{
+  "$defs": {
+    "ExportFile": {
+      "additionalProperties": false,
+      "properties": {
+        "relative_path": {
+          "minLength": 1,
+          "title": "Relative Path",
+          "type": "string"
+        },
+        "checksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        }
+      },
+      "required": [
+        "relative_path",
+        "checksum"
+      ],
+      "title": "ExportFile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "export_id": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Export Id",
+      "type": "string"
+    },
+    "source_project_revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Source Project Revision",
+      "type": "integer"
+    },
+    "settings_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Settings Hash",
+      "type": "string"
+    },
+    "exported_files": {
+      "items": {
+        "$ref": "#/$defs/ExportFile"
+      },
+      "title": "Exported Files",
+      "type": "array"
+    },
+    "omitted_files": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Omitted Files",
+      "type": "array"
+    },
+    "duration_ms": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "title": "Duration Ms",
+      "type": "integer"
+    },
+    "created_at": {
+      "minLength": 1,
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "export_id",
+    "source_project_revision",
+    "settings_hash",
+    "exported_files",
+    "omitted_files",
+    "duration_ms",
+    "created_at"
+  ],
+  "title": "ExportManifest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tool-translate.local/schema/v1/export.json",
+  "x-runtime-validation": "Cross-field invariants require parse_document; see docs/schema/README.md"
+}

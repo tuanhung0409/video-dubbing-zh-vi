@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "00000000-0000-4000-8000-000000000002",
+  "revision": 0,
+  "order": 0,
+  "start_ms": 12350,
+  "end_ms": 15720,
+  "original_duration_ms": 3000,
+  "original_text": "你今天要去哪里？",
+  "original_text_raw": "<|zh|>你今天要去哪里？",
+  "translated_text": null,
+  "translation_origin": null,
+  "timing_source": "vad_region",
+  "speaker_id": null,
+  "voice_id": null,
+  "voice_revision": null,
+  "status": "pending",
+  "warnings": [
+    "VAD_REGION_REVIEW"
+  ],
+  "artifact_refs": [],
+  "timing": null
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "project_id": "00000000-0000-4000-8000-000000000001",
+  "revision": 0,
+  "created_at": "2026-10-08T00:00:00Z",
+  "updated_at": "2026-10-08T00:00:00Z",
+  "source_path": "examples/视频 tiếng Trung.mp4",
+  "source_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "media_info": {
+    "duration_ms": 30000,
+    "fps": 30,
+    "width": 1024,
+    "height": 576,
+    "codec": "h264",
+    "audio_streams": [
+      {
+        "index": 1,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "offset_ms": -500
+      }
+    ]
+  },
+  "selected_audio_stream": 1,
+  "settings": {
+    "provider": "gemini",
+    "translation_model": null,
+    "preserve_original_timing": true,
+    "auto_speed_match": true,
+    "generate_subtitles": false,
+    "split_long_sentences": true
+  },
+  "segments": [
+    {
+      "schema_version": 1,
+      "id": "00000000-0000-4000-8000-000000000002",
+      "revision": 0,
+      "order": 0,
+      "start_ms": 12350,
+      "end_ms": 15720,
+      "original_duration_ms": 3370,
+      "original_text": "你今天要去哪里？",
+      "original_text_raw": "<|zh|>你今天要去哪里？",
+      "translated_text": "Hôm nay bạn định đi đâu? 12.350 giây — không bỏ dấu.",
+      "translation_origin": "manual",
+      "timing_source": "vad_region",
+      "speaker_id": null,
+      "voice_id": "synthetic-test-voice",
+      "voice_revision": "test-only",
+      "status": "pending",
+      "warnings": [
+        "VAD_REGION_REVIEW"
+      ],
+      "artifact_refs": [
+        "00000000-0000-4000-8000-000000000003",
+        "00000000-0000-4000-8000-000000000004"
+      ],
+      "timing": {
+        "schema_version": 1,
+        "input_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "slot_duration_ms": 3370,
+        "raw_duration_ms": 2000,
+        "required_speed": 0.5934718100890207,
+        "applied_speed": 1,
+        "aligned_duration_ms": 3370,
+        "strategy": "padding",
+        "padding_samples": 65760,
+        "quality_status": "CHECK_SHORT",
+        "warning_codes": [
+          "CHECK_SHORT"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "schema_version": 1,
+      "id": "00000000-0000-4000-8000-000000000003",
+      "input_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "relative_path": "artifacts/tts_raw/đoạn 你好.wav",
+      "checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_segment_id": "00000000-0000-4000-8000-000000000002",
+      "input_revision": 0,
+      "kind": "tts_raw",
+      "audio": {
+        "sample_rate": 24000,
+        "channels": 1,
+        "sample_count": 48000,
+        "duration_ms": 2000
+      },
+      "raw_duration_ms": 2000,
+      "model_revision": "synthetic-test-only-not-inference",
+      "generation_settings": {
+        "seed": 0,
+        "reference": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "id": "00000000-0000-4000-8000-000000000004",
+      "input_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "relative_path": "artifacts/aligned/đoạn.wav",
+      "checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "source_segment_id": "00000000-0000-4000-8000-000000000002",
+      "input_revision": 0,
+      "kind": "aligned_audio",
+      "source_raw_artifact_id": "00000000-0000-4000-8000-000000000003",
+      "slot_start_ms": 12350,
+      "slot_end_ms": 15720,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "sample_count": 161760,
+        "duration_ms": 3370
+      }
+    }
+  ],
+  "latest_job_id": null
+}

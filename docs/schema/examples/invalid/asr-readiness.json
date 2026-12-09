@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "job_id": "f71d550e-240d-4d72-9d8d-e8e1b1be2a2c",
+  "input_revision": 0,
+  "source_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "audio_stream": 1,
+  "duration_ms": 1000,
+  "source_video_origin_seconds": "0",
+  "audio_offset_ms": null,
+  "normalized_sample_count": 16000,
+  "normalized_sample_rate": 16000,
+  "timeline_mapping": "normalized_sample/16 => source_ms; offsets applied at extraction",
+  "model_revisions": {
+    "sensevoice": "3847d57b6bdf2dd8875cb1508d2af43d80a16bf7",
+    "vad": "df20e6b30c653645fa4ff125cacfcabd1020a669"
+  },
+  "settings_hash": "210417395f25391defe0afba9c4bd5a975544eab4864fcc18e9ee66d86f37d2a",
+  "status": "needs_review",
+  "resources": null,
+  "warnings": [
+    "NO_SPEECH"
+  ],
+  "segments": [],
+  "artifacts": [
+    {
+      "schema_version": 1,
+      "id": "ebf1de9c-f490-52d1-a31c-3f9142b94b8b",
+      "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "relative_path": "raw/chunk-000.json",
+      "checksum": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "source_segment_id": null,
+      "input_revision": 0,
+      "kind": "asr_raw",
+      "audio": null
+    }
+  ]
+}

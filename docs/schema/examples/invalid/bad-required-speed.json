@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "input_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "slot_duration_ms": 3370,
+  "raw_duration_ms": 2000,
+  "required_speed": 1,
+  "applied_speed": 1,
+  "aligned_duration_ms": 3370,
+  "strategy": "padding",
+  "padding_samples": 65760,
+  "quality_status": "CHECK_SHORT",
+  "warning_codes": [
+    "CHECK_SHORT"
+  ]
+}

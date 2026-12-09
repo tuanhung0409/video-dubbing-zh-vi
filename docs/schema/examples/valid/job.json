@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "00000000-0000-4000-8000-000000000005",
+  "project_id": "00000000-0000-4000-8000-000000000001",
+  "input_revision": 0,
+  "state": "queued",
+  "active_stage": null,
+  "completed_stage_checkpoints": {},
+  "segment_task_states": {
+    "00000000-0000-4000-8000-000000000002": "pending"
+  },
+  "attempts": 0,
+  "progress": 0,
+  "cancellation_requested": false,
+  "error": null
+}

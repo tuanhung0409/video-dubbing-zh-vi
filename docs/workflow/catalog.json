@@ -1,0 +1,171 @@
+{
+  "errors": {
+    "ASR_ALIGNMENT": {
+      "message": "Alignment chữ/từ không hợp lệ.",
+      "retryable": false,
+      "recovery": "Kiểm raw/model; không dùng cue VAD thay thế."
+    },
+    "INPUT_INVALID": {
+      "message": "Dữ liệu đầu vào không hợp lệ.",
+      "retryable": false,
+      "recovery": "Sửa đầu vào."
+    },
+    "MEDIA_INVALID": {
+      "message": "Không đọc được media.",
+      "retryable": false,
+      "recovery": "Kiểm file/audio stream."
+    },
+    "MODEL_MISSING": {
+      "message": "Thiếu model đã cấu hình.",
+      "retryable": false,
+      "recovery": "Cài đúng model/revision."
+    },
+    "DEVICE_UNAVAILABLE": {
+      "message": "Thiếu thiết bị xử lý đã cấu hình.",
+      "retryable": false,
+      "recovery": "Kiểm GPU/runtime."
+    },
+    "OUT_OF_MEMORY": {
+      "message": "Không đủ bộ nhớ cho tác vụ.",
+      "retryable": false,
+      "recovery": "Giải phóng RAM/VRAM rồi tạo job mới."
+    },
+    "API_AUTH": {
+      "message": "Thông tin xác thực API không hợp lệ.",
+      "retryable": false,
+      "recovery": "Kiểm credential ngoài project."
+    },
+    "API_PAYLOAD": {
+      "message": "Kết quả API không đúng hợp đồng.",
+      "retryable": false,
+      "recovery": "Kiểm adapter/model."
+    },
+    "API_TIMEOUT": {
+      "message": "API hết thời gian chờ; có thể đã tính phí.",
+      "retryable": true,
+      "recovery": "Retry có hạn mức."
+    },
+    "API_RATE_LIMIT": {
+      "message": "API đang giới hạn lượt gọi.",
+      "retryable": true,
+      "recovery": "Tôn trọng Retry-After/hạn mức."
+    },
+    "API_UNAVAILABLE": {
+      "message": "API tạm thời không khả dụng.",
+      "retryable": true,
+      "recovery": "Retry có backoff/hạn mức."
+    },
+    "WORKER_FAILED": {
+      "message": "Worker xử lý thất bại.",
+      "retryable": false,
+      "recovery": "Kiểm log an toàn rồi tạo job mới."
+    },
+    "STORAGE_FAILED": {
+      "message": "Không ghi được artifact/checkpoint.",
+      "retryable": false,
+      "recovery": "Kiểm dung lượng/quyền."
+    },
+    "INTERNAL_ERROR": {
+      "message": "Tác vụ gặp lỗi nội bộ.",
+      "retryable": false,
+      "recovery": "Kiểm log an toàn."
+    }
+  },
+  "warnings": {
+    "CUE_SPLIT_REVIEW": {
+      "message": "Cụm được tách theo giới hạn độ dài/thời lượng; cần kiểm khả năng đọc.",
+      "blocking": false
+    },
+    "NONLEXICAL_ASR_REGION": {
+      "message": "Model không tạo chữ/số hợp lệ cho một vùng; raw vẫn được giữ.",
+      "blocking": false
+    },
+    "CTC_TIMING_REVIEW": {
+      "message": "Biên CTC và transcript cần nghe kiểm lại.",
+      "blocking": false
+    },
+    "SHORT_CUE_REVIEW": {
+      "message": "Cụm thoại ngắn; cần kiểm khả năng đọc.",
+      "blocking": false
+    },
+    "LONG_TOKEN_REVIEW": {
+      "message": "Một token dài không thể tách bằng timing đã có.",
+      "blocking": false
+    },
+    "CTC_END_CLAMPED": {
+      "message": "Biên cuối CTC được clamp theo audio, raw vẫn giữ nguyên.",
+      "blocking": false
+    },
+    "NO_SPEECH": {
+      "message": "Không có transcript thoại hợp lệ; kiểm lại audio/nguồn.",
+      "blocking": true
+    },
+    "VAD_REGION_REVIEW": {
+      "message": "Biên vùng VAD cần kiểm lại.",
+      "blocking": false
+    },
+    "CHECK_SHORT": {
+      "message": "Cần nghe lại khoảng nghỉ/lời ngắn.",
+      "blocking": false
+    },
+    "CHECK_FAST": {
+      "message": "Cần nghe lại tốc độ lời đọc.",
+      "blocking": false
+    },
+    "BLOCKED_TIMING": {
+      "message": "Lời đọc chưa nằm trong slot nguồn.",
+      "blocking": true
+    },
+    "STALE_RESULT": {
+      "message": "Kết quả đã cũ so với dữ liệu hiện tại.",
+      "blocking": true
+    },
+    "OPTIONAL_TASK_FAILED": {
+      "message": "Tác vụ tùy chọn thất bại; kiểm đầu ra bị thiếu.",
+      "blocking": false
+    }
+  },
+  "job_transitions": {
+    "queued": [
+      "cancelled",
+      "running"
+    ],
+    "running": [
+      "cancelled",
+      "completed",
+      "failed",
+      "interrupted",
+      "needs_review"
+    ],
+    "completed": [],
+    "needs_review": [],
+    "failed": [],
+    "cancelled": [],
+    "interrupted": []
+  },
+  "task_transitions": {
+    "pending": [
+      "running",
+      "skipped",
+      "stale"
+    ],
+    "running": [
+      "failed",
+      "stale",
+      "succeeded"
+    ],
+    "succeeded": [
+      "stale"
+    ],
+    "failed": [
+      "pending",
+      "stale"
+    ],
+    "stale": [
+      "pending"
+    ],
+    "skipped": [
+      "stale"
+    ]
+  }
+}

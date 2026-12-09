@@ -1,0 +1,112 @@
+{
+  "$defs": {
+    "TimingPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "padding_below": {
+          "default": 0.85,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Padding Below",
+          "type": "number"
+        },
+        "stretch_until": {
+          "default": 1.15,
+          "maximum": 1.25,
+          "minimum": 1,
+          "title": "Stretch Until",
+          "type": "number"
+        },
+        "maximum_speed": {
+          "default": 1.25,
+          "maximum": 1.25,
+          "minimum": 1,
+          "title": "Maximum Speed",
+          "type": "number"
+        },
+        "shortening_rounds": {
+          "default": 2,
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Shortening Rounds",
+          "type": "integer"
+        }
+      },
+      "title": "TimingPolicy",
+      "type": "object"
+    },
+    "TranslationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "default": "gemini",
+          "enum": [
+            "gemini",
+            "openrouter"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "translation_model": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9._:/-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Translation Model"
+        },
+        "timeout_seconds": {
+          "default": 60,
+          "maximum": 600,
+          "minimum": 1,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        },
+        "concurrency": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Concurrency",
+          "type": "integer"
+        }
+      },
+      "title": "TranslationConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "translation": {
+      "$ref": "#/$defs/TranslationConfig"
+    },
+    "timing_policy": {
+      "$ref": "#/$defs/TimingPolicy"
+    },
+    "heavy_worker_concurrency": {
+      "const": 1,
+      "default": 1,
+      "title": "Heavy Worker Concurrency",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version"
+  ],
+  "title": "AppConfig",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tool-translate.local/schema/v1/app_config.json",
+  "x-runtime-validation": "Cross-field invariants require parse_document; see docs/schema/README.md"
+}

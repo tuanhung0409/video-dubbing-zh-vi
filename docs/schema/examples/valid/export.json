@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "export_id": "00000000-0000-4000-8000-000000000006",
+  "source_project_revision": 0,
+  "settings_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "exported_files": [
+    {
+      "relative_path": "transcript.json",
+      "checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ],
+  "omitted_files": [
+    "vietnamese_audio.wav"
+  ],
+  "duration_ms": 30000,
+  "created_at": "2026-10-08T00:00:00Z"
+}

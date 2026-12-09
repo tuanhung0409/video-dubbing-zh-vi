@@ -1,0 +1,400 @@
+{
+  "$defs": {
+    "AlignedUnit": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "start_ms": {
+          "minimum": 0,
+          "title": "Start Ms",
+          "type": "integer"
+        },
+        "end_ms": {
+          "minimum": 0,
+          "title": "End Ms",
+          "type": "integer"
+        },
+        "raw_index": {
+          "minimum": 0,
+          "title": "Raw Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text",
+        "start_ms",
+        "end_ms",
+        "raw_index"
+      ],
+      "title": "AlignedUnit",
+      "type": "object"
+    },
+    "CueAlignment": {
+      "additionalProperties": false,
+      "properties": {
+        "vad_start_ms": {
+          "minimum": 0,
+          "title": "Vad Start Ms",
+          "type": "integer"
+        },
+        "vad_end_ms": {
+          "exclusiveMinimum": 0,
+          "title": "Vad End Ms",
+          "type": "integer"
+        },
+        "token_start_index": {
+          "minimum": 0,
+          "title": "Token Start Index",
+          "type": "integer"
+        },
+        "token_end_index": {
+          "exclusiveMinimum": 0,
+          "title": "Token End Index",
+          "type": "integer"
+        },
+        "units": {
+          "items": {
+            "$ref": "#/$defs/AlignedUnit"
+          },
+          "minItems": 1,
+          "title": "Units",
+          "type": "array"
+        }
+      },
+      "required": [
+        "vad_start_ms",
+        "vad_end_ms",
+        "token_start_index",
+        "token_end_index",
+        "units"
+      ],
+      "title": "CueAlignment",
+      "type": "object"
+    },
+    "TimingResult": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "input_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Input Hash",
+          "type": "string"
+        },
+        "slot_duration_ms": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "title": "Slot Duration Ms",
+          "type": "integer"
+        },
+        "raw_duration_ms": {
+          "exclusiveMinimum": 0,
+          "title": "Raw Duration Ms",
+          "type": "number"
+        },
+        "required_speed": {
+          "exclusiveMinimum": 0,
+          "title": "Required Speed",
+          "type": "number"
+        },
+        "applied_speed": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Applied Speed"
+        },
+        "aligned_duration_ms": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Aligned Duration Ms"
+        },
+        "strategy": {
+          "enum": [
+            "padding",
+            "stretch",
+            "silence_and_stretch",
+            "blocked"
+          ],
+          "title": "Strategy",
+          "type": "string"
+        },
+        "padding_samples": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Padding Samples"
+        },
+        "quality_status": {
+          "enum": [
+            "GOOD",
+            "CHECK_SHORT",
+            "CHECK_FAST",
+            "BLOCKED_TIMING"
+          ],
+          "title": "Quality Status",
+          "type": "string"
+        },
+        "warning_codes": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Warning Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "input_hash",
+        "slot_duration_ms",
+        "raw_duration_ms",
+        "required_speed",
+        "applied_speed",
+        "aligned_duration_ms",
+        "strategy",
+        "padding_samples",
+        "quality_status",
+        "warning_codes"
+      ],
+      "title": "TimingResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "order": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Order",
+      "type": "integer"
+    },
+    "start_ms": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Start Ms",
+      "type": "integer"
+    },
+    "end_ms": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "title": "End Ms",
+      "type": "integer"
+    },
+    "original_duration_ms": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "title": "Original Duration Ms",
+      "type": "integer"
+    },
+    "original_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Original Text"
+    },
+    "original_text_raw": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Original Text Raw"
+    },
+    "translated_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Translated Text"
+    },
+    "translation_origin": {
+      "anyOf": [
+        {
+          "enum": [
+            "ai",
+            "manual"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Translation Origin"
+    },
+    "timing_source": {
+      "enum": [
+        "vad_region",
+        "manual_verified",
+        "sensevoice_ctc"
+      ],
+      "title": "Timing Source",
+      "type": "string"
+    },
+    "alignment": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CueAlignment"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "speaker_id": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Speaker Id"
+    },
+    "voice_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Voice Id"
+    },
+    "voice_revision": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Voice Revision"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "running",
+        "succeeded",
+        "failed",
+        "stale",
+        "skipped"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "artifact_refs": {
+      "items": {
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "type": "string"
+      },
+      "title": "Artifact Refs",
+      "type": "array"
+    },
+    "timing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TimingResult"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "revision",
+    "order",
+    "start_ms",
+    "end_ms",
+    "original_duration_ms",
+    "original_text",
+    "original_text_raw",
+    "translated_text",
+    "translation_origin",
+    "timing_source",
+    "speaker_id",
+    "voice_id",
+    "voice_revision",
+    "status",
+    "warnings",
+    "artifact_refs",
+    "timing"
+  ],
+  "title": "Segment",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tool-translate.local/schema/v1/segment.json",
+  "x-runtime-validation": "Cross-field invariants require parse_document; see docs/schema/README.md"
+}

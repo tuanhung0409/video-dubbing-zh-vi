@@ -1,0 +1,262 @@
+{
+  "$defs": {
+    "ErrorInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "extract",
+            "asr",
+            "translation",
+            "tts",
+            "timing",
+            "mix",
+            "preview",
+            "export"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "segment_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Segment Id"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "safe_message": {
+          "minLength": 1,
+          "title": "Safe Message",
+          "type": "string"
+        },
+        "technical_detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Technical Detail"
+        }
+      },
+      "required": [
+        "code",
+        "stage",
+        "segment_id",
+        "retryable",
+        "safe_message",
+        "technical_detail"
+      ],
+      "title": "ErrorInfo",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "project_id": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "input_revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Input Revision",
+      "type": "integer"
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "needs_review",
+        "failed",
+        "cancelled",
+        "interrupted"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "active_stage": {
+      "anyOf": [
+        {
+          "enum": [
+            "extract",
+            "asr",
+            "translation",
+            "tts",
+            "timing",
+            "mix",
+            "preview",
+            "export"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Active Stage"
+    },
+    "completed_stage_checkpoints": {
+      "additionalProperties": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "propertyNames": {
+        "enum": [
+          "extract",
+          "asr",
+          "translation",
+          "tts",
+          "timing",
+          "mix",
+          "preview",
+          "export"
+        ]
+      },
+      "title": "Completed Stage Checkpoints",
+      "type": "object"
+    },
+    "segment_task_states": {
+      "patternProperties": {
+        "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$": {
+          "enum": [
+            "pending",
+            "running",
+            "succeeded",
+            "failed",
+            "stale",
+            "skipped"
+          ],
+          "type": "string"
+        }
+      },
+      "title": "Segment Task States",
+      "type": "object"
+    },
+    "attempts": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Attempts",
+      "type": "integer"
+    },
+    "progress": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Progress",
+      "type": "number"
+    },
+    "cancellation_requested": {
+      "title": "Cancellation Requested",
+      "type": "boolean"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ErrorInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stage_task_states": {
+      "additionalProperties": {
+        "enum": [
+          "pending",
+          "running",
+          "succeeded",
+          "failed",
+          "stale",
+          "skipped"
+        ],
+        "type": "string"
+      },
+      "propertyNames": {
+        "enum": [
+          "extract",
+          "asr",
+          "translation",
+          "tts",
+          "timing",
+          "mix",
+          "preview",
+          "export"
+        ]
+      },
+      "title": "Stage Task States",
+      "type": "object"
+    },
+    "required_stages": {
+      "items": {
+        "enum": [
+          "extract",
+          "asr",
+          "translation",
+          "tts",
+          "timing",
+          "mix",
+          "preview",
+          "export"
+        ],
+        "type": "string"
+      },
+      "title": "Required Stages",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "project_id",
+    "input_revision",
+    "state",
+    "active_stage",
+    "completed_stage_checkpoints",
+    "segment_task_states",
+    "attempts",
+    "progress",
+    "cancellation_requested",
+    "error"
+  ],
+  "title": "Job",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tool-translate.local/schema/v1/job.json",
+  "x-runtime-validation": "Cross-field invariants require parse_document; see docs/schema/README.md"
+}

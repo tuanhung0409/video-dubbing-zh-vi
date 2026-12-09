@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "00000000-0000-4000-8000-000000000003",
+  "input_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "relative_path": "artifacts/tts_raw/đoạn 你好.wav",
+  "checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "source_segment_id": "00000000-0000-4000-8000-000000000002",
+  "input_revision": 0,
+  "kind": "tts_raw",
+  "audio": {
+    "sample_rate": 0,
+    "channels": 1,
+    "sample_count": 48000,
+    "duration_ms": 2000
+  },
+  "raw_duration_ms": 2000,
+  "model_revision": "synthetic-test-only-not-inference",
+  "generation_settings": {
+    "seed": 0,
+    "reference": null
+  }
+}

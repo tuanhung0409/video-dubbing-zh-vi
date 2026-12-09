@@ -1,0 +1,114 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "input_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "slot_duration_ms": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "title": "Slot Duration Ms",
+      "type": "integer"
+    },
+    "raw_duration_ms": {
+      "exclusiveMinimum": 0,
+      "title": "Raw Duration Ms",
+      "type": "number"
+    },
+    "required_speed": {
+      "exclusiveMinimum": 0,
+      "title": "Required Speed",
+      "type": "number"
+    },
+    "applied_speed": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Applied Speed"
+    },
+    "aligned_duration_ms": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Aligned Duration Ms"
+    },
+    "strategy": {
+      "enum": [
+        "padding",
+        "stretch",
+        "silence_and_stretch",
+        "blocked"
+      ],
+      "title": "Strategy",
+      "type": "string"
+    },
+    "padding_samples": {
+      "anyOf": [
+        {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Padding Samples"
+    },
+    "quality_status": {
+      "enum": [
+        "GOOD",
+        "CHECK_SHORT",
+        "CHECK_FAST",
+        "BLOCKED_TIMING"
+      ],
+      "title": "Quality Status",
+      "type": "string"
+    },
+    "warning_codes": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Warning Codes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "input_hash",
+    "slot_duration_ms",
+    "raw_duration_ms",
+    "required_speed",
+    "applied_speed",
+    "aligned_duration_ms",
+    "strategy",
+    "padding_samples",
+    "quality_status",
+    "warning_codes"
+  ],
+  "title": "TimingResult",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tool-translate.local/schema/v1/timing.json",
+  "x-runtime-validation": "Cross-field invariants require parse_document; see docs/schema/README.md"
+}

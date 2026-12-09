@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "57fb881d-75cf-5b68-b083-02843fbe0d6a",
+  "revision": 0,
+  "order": 0,
+  "start_ms": 210,
+  "end_ms": 570,
+  "original_duration_ms": 360,
+  "original_text": "我们好，",
+  "original_text_raw": "我们好，",
+  "translated_text": null,
+  "translation_origin": null,
+  "timing_source": "sensevoice_ctc",
+  "alignment": {
+    "vad_start_ms": 0,
+    "vad_end_ms": 11980,
+    "token_start_index": 0,
+    "token_end_index": 4,
+    "units": [
+      {
+        "text": "我",
+        "start_ms": 210,
+        "end_ms": 270,
+        "raw_index": 0
+      },
+      {
+        "text": "们",
+        "start_ms": 390,
+        "end_ms": 450,
+        "raw_index": 1
+      },
+      {
+        "text": "好",
+        "start_ms": 510,
+        "end_ms": 570,
+        "raw_index": 2
+      },
+      {
+        "text": "，",
+        "start_ms": 690,
+        "end_ms": 750,
+        "raw_index": 3
+      }
+    ]
+  },
+  "speaker_id": null,
+  "voice_id": null,
+  "voice_revision": null,
+  "status": "succeeded",
+  "warnings": [
+    "CTC_TIMING_REVIEW",
+    "SHORT_CUE_REVIEW"
+  ],
+  "artifact_refs": [
+    "986542af-7341-5f8d-9159-83fd6184d017"
+  ],
+  "timing": null
+}

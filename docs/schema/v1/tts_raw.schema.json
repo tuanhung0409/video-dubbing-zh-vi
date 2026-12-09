@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "AudioMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "sample_rate": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "title": "Sample Rate",
+          "type": "integer"
+        },
+        "channels": {
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Channels",
+          "type": "integer"
+        },
+        "sample_count": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "title": "Sample Count",
+          "type": "integer"
+        },
+        "duration_ms": {
+          "exclusiveMinimum": 0,
+          "title": "Duration Ms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "sample_rate",
+        "channels",
+        "sample_count",
+        "duration_ms"
+      ],
+      "title": "AudioMetadata",
+      "type": "object"
+    },
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "input_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "relative_path": {
+      "minLength": 1,
+      "title": "Relative Path",
+      "type": "string"
+    },
+    "checksum": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Checksum",
+      "type": "string"
+    },
+    "source_segment_id": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Source Segment Id",
+      "type": "string"
+    },
+    "input_revision": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Input Revision",
+      "type": "integer"
+    },
+    "kind": {
+      "const": "tts_raw",
+      "title": "Kind",
+      "type": "string"
+    },
+    "audio": {
+      "$ref": "#/$defs/AudioMetadata"
+    },
+    "raw_duration_ms": {
+      "exclusiveMinimum": 0,
+      "title": "Raw Duration Ms",
+      "type": "number"
+    },
+    "model_revision": {
+      "minLength": 1,
+      "title": "Model Revision",
+      "type": "string"
+    },
+    "generation_settings": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Generation Settings",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "input_hash",
+    "relative_path",
+    "checksum",
+    "source_segment_id",
+    "input_revision",
+    "kind",
+    "audio",
+    "raw_duration_ms",
+    "model_revision",
+    "generation_settings"
+  ],
+  "title": "TTSArtifact",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tool-translate.local/schema/v1/tts_raw.json",
+  "x-runtime-validation": "Cross-field invariants require parse_document; see docs/schema/README.md"
+}

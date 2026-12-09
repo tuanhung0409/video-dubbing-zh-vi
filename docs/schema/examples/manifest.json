@@ -1,0 +1,145 @@
+{
+  "source": "Contract examples; recorded CTC case explicitly sourced; not gold annotation or proof of artifact existence",
+  "cases": [
+    {
+      "kind": "project",
+      "path": "docs/schema/examples/valid/project-asr.json",
+      "expected": "VALID"
+    },
+    {
+      "kind": "project",
+      "path": "docs/schema/examples/valid/project-audio.json",
+      "expected": "VALID"
+    },
+    {
+      "kind": "segment",
+      "path": "docs/schema/examples/valid/segment.json",
+      "expected": "VALID"
+    },
+    {
+      "kind": "tts_raw",
+      "path": "docs/schema/examples/valid/tts-raw.json",
+      "expected": "VALID"
+    },
+    {
+      "kind": "aligned_audio",
+      "path": "docs/schema/examples/valid/aligned-audio.json",
+      "expected": "VALID"
+    },
+    {
+      "kind": "timing",
+      "path": "docs/schema/examples/valid/timing.json",
+      "expected": "VALID"
+    },
+    {
+      "kind": "job",
+      "path": "docs/schema/examples/valid/job.json",
+      "expected": "VALID"
+    },
+    {
+      "kind": "export",
+      "path": "docs/schema/examples/valid/export.json",
+      "expected": "VALID"
+    },
+    {
+      "kind": "file_artifact",
+      "path": "docs/schema/examples/valid/asr-raw-artifact.json",
+      "expected": "VALID"
+    },
+    {
+      "kind": "project",
+      "path": "docs/schema/examples/invalid/duplicate-id.json",
+      "expected": "INVALID",
+      "code": "DUPLICATE_ID"
+    },
+    {
+      "kind": "segment",
+      "path": "docs/schema/examples/invalid/negative-start.json",
+      "expected": "INVALID",
+      "code": "SCHEMA_VALUE"
+    },
+    {
+      "kind": "segment",
+      "path": "docs/schema/examples/invalid/reverse-interval.json",
+      "expected": "INVALID",
+      "code": "INTERVAL_INVALID"
+    },
+    {
+      "kind": "segment",
+      "path": "docs/schema/examples/invalid/duration-mismatch.json",
+      "expected": "INVALID",
+      "code": "DURATION_MISMATCH"
+    },
+    {
+      "kind": "project",
+      "path": "docs/schema/examples/invalid/future-version.json",
+      "expected": "INVALID",
+      "code": "SCHEMA_VERSION"
+    },
+    {
+      "kind": "tts_raw",
+      "path": "docs/schema/examples/invalid/zero-rate.json",
+      "expected": "INVALID",
+      "code": "SCHEMA_VALUE"
+    },
+    {
+      "kind": "tts_raw",
+      "path": "docs/schema/examples/invalid/bad-audio-duration.json",
+      "expected": "INVALID",
+      "code": "AUDIO_DURATION_MISMATCH"
+    },
+    {
+      "kind": "aligned_audio",
+      "path": "docs/schema/examples/invalid/bad-aligned-count.json",
+      "expected": "INVALID",
+      "code": "ALIGNED_SAMPLE_COUNT"
+    },
+    {
+      "kind": "tts_raw",
+      "path": "docs/schema/examples/invalid/unsafe-path.json",
+      "expected": "INVALID",
+      "code": "PATH_RELATIVE"
+    },
+    {
+      "kind": "timing",
+      "path": "docs/schema/examples/invalid/bad-required-speed.json",
+      "expected": "INVALID",
+      "code": "REQUIRED_SPEED_MISMATCH"
+    },
+    {
+      "kind": "project",
+      "path": "docs/schema/examples/invalid/out-of-bounds.json",
+      "expected": "INVALID",
+      "code": "INTERVAL_OUT_OF_BOUNDS"
+    },
+    {
+      "kind": "segment",
+      "path": "docs/schema/examples/invalid/null-vs-zero.json",
+      "expected": "INVALID",
+      "code": "SCHEMA_VALUE"
+    },
+    {
+      "kind": "asr_snapshot",
+      "path": "docs/schema/examples/valid/asr-snapshot.json",
+      "expected": "VALID"
+    },
+    {
+      "kind": "asr_snapshot",
+      "path": "docs/schema/examples/invalid/asr-readiness.json",
+      "expected": "INVALID",
+      "code": "ASR_READINESS"
+    },
+    {
+      "kind": "segment",
+      "path": "docs/schema/examples/valid/segment-ctc.json",
+      "expected": "VALID",
+      "source": "Recorded CTC segment from reports/ASR_TIMING/final/exports/short.json; unverified transcript"
+    },
+    {
+      "kind": "segment",
+      "path": "docs/schema/examples/invalid/ctc-boundary-not-from-units.json",
+      "expected": "INVALID",
+      "code": "ALIGNMENT_CUE"
+    }
+  ]
+}

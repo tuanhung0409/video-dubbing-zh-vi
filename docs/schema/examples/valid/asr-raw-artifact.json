@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "00000000-0000-4000-8000-000000000003",
+  "input_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "relative_path": "artifacts/asr_raw/response.json",
+  "checksum": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "source_segment_id": "00000000-0000-4000-8000-000000000002",
+  "input_revision": 0,
+  "kind": "asr_raw",
+  "audio": null
+}
