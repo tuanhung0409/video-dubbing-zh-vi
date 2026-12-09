@@ -48,6 +48,9 @@ Video 156 giây, 71 câu thoại, máy RTX 2060 6 GB / RAM 16 GB, chạy qua Job
 - **Job API** (FastAPI): hàng đợi job cho n8n và script. Xem [docs/job-api.md](docs/job-api.md).
   - Một worker GPU, hàng đợi FIFO lưu trên đĩa, khởi động lại vẫn giữ.
   - Chạy tiếp từ bước hỏng (`retry`), kiểm 9Router trước khi dịch, chống chạy trùng theo SHA-256.
+- **Tự động hóa n8n** ([integrations/n8n](integrations/n8n/README.md)): docker-compose cùng 5 workflow.
+  - Form nhận video, tin nhắn xem trước bản dịch kèm link duyệt, tự retry lỗi tạm thời, link tải video/phụ đề.
+  - Giám sát `/health` chỉ báo khi trạng thái đổi; workflow riêng báo lỗi của các workflow khác.
   - Tùy chọn dừng sau bước dịch để người hoặc AI Agent duyệt, sửa bản dịch rồi `approve`.
   - `/health` kiểm GPU, môi trường, ffmpeg, dịch vụ dịch, ổ đĩa (503 khi chưa sẵn sàng).
   - Webhook báo kết quả, xuất SRT, metrics thời gian từng bước, xác thực bằng `X-API-Key`.
@@ -105,6 +108,8 @@ Sao chép `.env.example` thành `.env`, điền endpoint, model và key của d�
 curl.exe -H "X-API-Key: <key>" -F "file=@D:/videos/input.mp4" http://127.0.0.1:8765/jobs/upload
 ```
 
+n8n: `cd integrations/n8n; docker compose up -d; .\import-workflows.ps1`, rồi mở `http://localhost:5678/form/dubbing-submit` ([hướng dẫn](integrations/n8n/README.md)).
+
 ## Cấu trúc
 
 ```
@@ -114,6 +119,7 @@ src/tool_translate/
 ├── infrastructure/  # Worker ASR/TTS, process FFmpeg, client dịch, che secret trong log
 ├── ui/              # PySide6
 └── api/             # FastAPI Job API cho automation
+integrations/n8n/    # docker-compose + workflow n8n gọi Job API
 docs/                # ADR, pipeline, schema, hướng dẫn từng phần
 tests/               # unit + integration (media tổng hợp, pipeline giả cho API)
 ```
@@ -139,7 +145,7 @@ mkdir work -Force
 
 ## Tài liệu
 
-[Pipeline hiện tại](docs/pipeline-hien-tai.md) · [Job API](docs/job-api.md) · [Lồng tiếng OmniVoice](docs/dubbing-omnivoice.md) · [Dịch qua 9Router](docs/translation-9router.md) · [Media](docs/media-stage1.md) · [Cấu hình](docs/configuration.md) · [Schema](docs/schema/README.md) · [ADR](docs/adr/)
+[Pipeline hiện tại](docs/pipeline-hien-tai.md) · [Job API](docs/job-api.md) · [n8n](integrations/n8n/README.md) · [Lồng tiếng OmniVoice](docs/dubbing-omnivoice.md) · [Dịch qua 9Router](docs/translation-9router.md) · [Media](docs/media-stage1.md) · [Cấu hình](docs/configuration.md) · [Schema](docs/schema/README.md) · [ADR](docs/adr/)
 
 ## Giấy phép
 

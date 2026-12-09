@@ -18,7 +18,7 @@ Thêm vào `.env` ở gốc dự án:
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `JOB_API_KEY` | *(bắt buộc, ≥16 ký tự)* | Gửi trong header `X-API-Key` |
-| `JOB_API_HOST` | `127.0.0.1` | Đổi thành `0.0.0.0` nếu n8n chạy trong Docker không gọi được (xem cuối trang) |
+| `JOB_API_HOST` | `127.0.0.1` | Giữ nguyên khi dùng n8n trong Docker Desktop (xem mục Tích hợp n8n) |
 | `JOB_API_PORT` | `8765` | |
 | `JOB_API_INBOX` | `work/api-inbox` | Thư mục cho `POST /jobs` theo tên file |
 | `JOB_API_CALLBACK_PREFIX` | *(tắt)* | Ví dụ `http://localhost:5678/webhook/`. `callback_url` phải bắt đầu bằng chuỗi này |
@@ -78,17 +78,18 @@ Invoke-RestMethod http://127.0.0.1:8765/jobs/<id> -Headers $h
 Invoke-WebRequest http://127.0.0.1:8765/jobs/<id>/files/dubbed_video.mp4 -Headers $h -OutFile dubbed.mp4
 ```
 
-## Gợi ý workflow n8n
+## Tích hợp n8n
 
-1. **Schedule** (mỗi 10 phút) → **HTTP GET `/health`**. Nếu 503 thì gửi Telegram cảnh báo và dừng.
-2. **Google Sheets** lấy 1 dòng có trạng thái "Chờ xử lý" → **Google Drive** tải video → **HTTP POST `/jobs/upload`** (multipart, kèm `callback_url` là Webhook của n8n) → ghi `job_id` vào Sheet.
-3. **Webhook** nhận callback:
-   - `awaiting_review`: AI Agent đọc `translation.json`, so với bảng thuật ngữ, rồi gọi `PUT /translation` và `POST /approve`, hoặc báo người duyệt.
-   - `succeeded`: tải `dubbed_video.mp4` và `subtitle_vi.srt` lên Drive, ghi `metrics` vào tab "Chi phí".
-   - `failed` mà `retryable`: gọi `/retry` tối đa 2 lần. Không retryable thì báo Telegram kèm `code` và `stage`.
-4. **Error Trigger** workflow riêng: mọi lỗi của n8n đều báo Telegram.
+Bộ workflow chạy được nằm ở [integrations/n8n](../integrations/n8n/README.md): `docker-compose.yml`, 5 workflow (form nhận video, xử lý callback, duyệt/tải file, giám sát `/health`, báo lỗi workflow) và script import. Tóm tắt luồng:
 
-**n8n chạy trong Docker:** container gọi API qua `http://host.docker.internal:8765`. Nếu không kết nối được vì API chỉ nghe `127.0.0.1`, đặt `JOB_API_HOST=0.0.0.0` và chặn cổng 8765 từ mạng ngoài bằng Windows Firewall. Một cách khác là chạy n8n ngay trên Windows (`npx n8n`) để gọi thẳng `127.0.0.1`.
+1. **Form** → `POST /jobs/upload` kèm `callback_url` có token.
+2. **Webhook callback**: `awaiting_review` → gửi tin xem trước bản dịch kèm link duyệt; `succeeded` → gửi thời gian từng bước, số ký tự và link tải; `failed` mà `retryable` → chờ 60 s rồi `/retry` (tối đa 3 lần); lỗi hẳn → báo mã lỗi kèm link chạy lại.
+3. **Link duyệt/tải**: n8n gọi `/approve`, `/cancel`, `/retry`, `/files/{name}` thay người dùng, nên người dùng không cần API key.
+4. **Giám sát**: `GET /health` mỗi 5 phút, chỉ báo khi trạng thái đổi.
+
+Hướng mở rộng: lấy video từ Google Drive/Sheets, dùng AI Agent đối chiếu bản dịch với bảng thuật ngữ trước khi gọi `PUT /translation`, ghi `metrics` vào sheet chi phí.
+
+**n8n chạy trong Docker:** container gọi API qua `http://host.docker.internal:8765`; Docker Desktop chuyển tiếp được tới API đang nghe `127.0.0.1`, nên không cần mở `0.0.0.0` (đã kiểm với Docker Desktop 29.4).
 
 ## Kiểm thử
 
