@@ -140,3 +140,7 @@ mkdir work -Force
 ## Tài liệu
 
 [Pipeline hiện tại](docs/pipeline-hien-tai.md) · [Job API](docs/job-api.md) · [Lồng tiếng OmniVoice](docs/dubbing-omnivoice.md) · [Dịch qua 9Router](docs/translation-9router.md) · [Media](docs/media-stage1.md) · [Cấu hình](docs/configuration.md) · [Schema](docs/schema/README.md) · [ADR](docs/adr/)
+
+## Giấy phép
+
+Mã nguồn phát hành theo [MIT](LICENSE). Model tải về khi setup (FSMN-VAD, SenseVoice, OmniVoice, KhanhTTS) có giấy phép riêng của tác giả từng model, không thuộc phạm vi MIT của repo này.
