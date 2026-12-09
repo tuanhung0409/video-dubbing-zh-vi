@@ -1,0 +1,201 @@
+{
+  "id": "vdHealthWatch004",
+  "name": "Dubbing 4 · Giám sát Job API",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "137108cd-0e3e-5372-adc0-79772345733f",
+      "name": "Mỗi 5 phút",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.JOB_API_URL }}/health",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.JOB_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "3fd3f2cf-42a1-59aa-a328-1d6fcb6b6a57",
+      "name": "Kiểm tra /health",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only report when readiness changes, so a long outage sends one alert, not one every 5 minutes.\nconst r = $input.first().json;\nconst state = $getWorkflowStaticData('global');\nlet ok;\nlet detail = '';\nif (r.error) {\n  ok = false;\n  detail = `API không phản hồi: ${r.error.message ?? r.error}`;\n} else {\n  ok = r.statusCode === 200;\n  const checks = r.body?.checks ?? {};\n  detail = Object.entries(checks)\n    .filter(([, c]) => !c.ok)\n    .map(([name, c]) => `• ${name}${c.required ? '' : ' (tuỳ chọn)'}: ${c.detail}`)\n    .join('\\n');\n  if (!ok && !detail) detail = `HTTP ${r.statusCode}`;\n}\nconst previous = state.lastOk;\nstate.lastOk = ok;\nstate.checkedAt = new Date().toISOString();\nif (previous === ok || (previous === undefined && ok)) return [];\nconst text = ok ? '✅ Job API sẵn sàng trở lại.' : `🚨 Job API chưa sẵn sàng\\n${detail}`;\nreturn [{ json: { ok, text } }];\n"
+      },
+      "id": "980a94e4-46ed-5ccc-b05b-d0f5d4b252b3",
+      "name": "So với lần trước",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e9fe70c7-6909-5cc2-8765-f16d008a0d92",
+              "leftValue": "={{ Boolean($env.TELEGRAM_BOT_TOKEN && $env.TELEGRAM_CHAT_ID) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3720d462-8889-53fe-a2aa-117cff83b348",
+      "name": "Có Telegram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, text: $json.text.slice(0, 4000), disable_web_page_preview: true }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "b102dd19-0295-592c-95af-84fb1282bb45",
+      "name": "Gửi Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        -100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {},
+      "id": "53f87bc5-41b1-5483-8aa1-8ff90825be30",
+      "name": "Chỉ ghi log",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Mỗi 5 phút": {
+      "main": [
+        [
+          {
+            "node": "Kiểm tra /health",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kiểm tra /health": {
+      "main": [
+        [
+          {
+            "node": "So với lần trước",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có Telegram?": {
+      "main": [
+        [
+          {
+            "node": "Gửi Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chỉ ghi log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "So với lần trước": {
+      "main": [
+        [
+          {
+            "node": "Có Telegram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "errorWorkflow": "vdErrorAlert0000"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
