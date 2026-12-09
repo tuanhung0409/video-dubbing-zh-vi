@@ -1,0 +1,596 @@
+{
+  "id": "vdReviewFiles003",
+  "name": "Dubbing 3 · Duyệt job và tải file",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dubbing-review",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8b1c7a6d-7f21-5914-8181-0fb1c99feb46",
+      "name": "Link duyệt / huỷ / chạy lại",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "22888d07-0a50-5d63-86c2-eb8a743688b7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9501e4c6-ba54-564b-9590-9896523bb42a",
+              "name": "apiUrl",
+              "value": "={{ $env.JOB_API_URL }}",
+              "type": "string"
+            },
+            {
+              "id": "ed745230-4fe0-5b82-8753-f726524e3348",
+              "name": "publicUrl",
+              "value": "={{ ($env.N8N_PUBLIC_URL || 'http://localhost:5678').replace(/\\/$/, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "6d339f70-cd7e-5264-aa6c-72e4a0a2ebcd",
+              "name": "callbackToken",
+              "value": "={{ $env.N8N_CALLBACK_TOKEN }}",
+              "type": "string"
+            },
+            {
+              "id": "e01244e1-050f-5006-87a2-49934322ca69",
+              "name": "tokenOk",
+              "value": "={{ Boolean($env.N8N_CALLBACK_TOKEN) && $json.query?.token === $env.N8N_CALLBACK_TOKEN }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "611c7a59-c62d-5c11-8a0d-c3a43167fbc5",
+      "name": "Cấu hình",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const q = $json.query ?? {};\nconst ACTIONS = ['approve', 'cancel', 'retry'];\nconst valid = $json.tokenOk && /^[0-9a-f-]{36}$/.test(q.job ?? '') && ACTIONS.includes(q.action);\nreturn { json: { valid, job: q.job, action: q.action, apiUrl: $json.apiUrl } };\n"
+      },
+      "id": "38c8a9f4-9dd3-5260-87cb-ceaad396adc4",
+      "name": "Kiểm tra yêu cầu",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "75dd3588-4634-5150-acc7-1c70111b028e",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ead95de7-044b-5756-8c96-e907ebc018d4",
+      "name": "Hợp lệ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.apiUrl }}/jobs/{{ $json.job }}/{{ $json.action }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.JOB_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "932ab77b-1413-5f58-bed3-cb69c429f3af",
+      "name": "Gọi Job API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const page = (title, body, ok = true) =>\n  `<!doctype html><html lang=\"vi\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${title}</title>` +\n  `<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;color:#1f2328}h1{font-size:22px;color:${ok ? '#1a7f37' : '#cf222e'}}code{background:#f6f8fa;padding:2px 6px;border-radius:4px}a{color:#0969da}</style>` +\n  `</head><body><h1>${title}</h1>${body}</body></html>`;\nconst esc = (s) => String(s ?? '').replace(/[&<>\"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' })[c]);\n\nconst req = $('Kiểm tra yêu cầu').item.json;\nconst DONE = {\n  approve: 'Đã duyệt bản dịch — job chạy tiếp phần lồng tiếng',\n  cancel: 'Đã huỷ job',\n  retry: 'Đã xếp job chạy lại',\n};\nif ($json.error) {\n  return { json: { statusCode: 502, html: page('Không gọi được Job API', `<p>${esc($json.error.message ?? $json.error)}</p>`, false) } };\n}\nif ($json.statusCode !== 200) {\n  const detail = $json.body?.detail ?? $json.body;\n  return { json: { statusCode: $json.statusCode, html: page('Không thực hiện được', `<p>${esc(typeof detail === 'string' ? detail : JSON.stringify(detail))}</p>`, false) } };\n}\nconst job = $json.body;\nreturn { json: { statusCode: 200, html: page(DONE[req.action], `<p>Job <code>${esc(job.id)}</code> · ${esc(job.source?.name)}</p><p>Trạng thái mới: <b>${esc(job.status)}</b>. Kết quả sẽ được báo qua tin nhắn.</p>`) } };\n"
+      },
+      "id": "de7e7901-f3bc-53c2-9764-bd0b0984435f",
+      "name": "Trang kết quả duyệt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode ?? 200 }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "c97e8238-1a20-5792-b2cc-af70d2df6851",
+      "name": "Trả trang duyệt",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!doctype html><meta charset=\"utf-8\"><h1>Link không hợp lệ hoặc đã hết hạn</h1>",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "45274a6e-2ac3-5986-9584-8bdadb00c6b6",
+      "name": "Từ chối",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dubbing-file",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9d43d601-0e27-57dc-b73a-523359fcf67c",
+      "name": "Link tải file",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "06eb8c0f-4b73-521b-86a9-4c2c1ff33cbc"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9fe919a-3abe-539f-9233-eaffb0d62834",
+              "name": "apiUrl",
+              "value": "={{ $env.JOB_API_URL }}",
+              "type": "string"
+            },
+            {
+              "id": "3dd0d046-f7d8-55f9-b4dd-55d16e44472a",
+              "name": "valid",
+              "value": "={{ Boolean($env.N8N_CALLBACK_TOKEN) && $json.query?.token === $env.N8N_CALLBACK_TOKEN && /^[0-9a-f-]{36}$/.test($json.query?.job ?? '') && ['dubbed_video.mp4', 'subtitle_vi.srt', 'subtitle_zh.srt', 'translation.json', 'asr.json', 'vietnamese_audio.wav', 'manifest.json'].includes($json.query?.file) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f429a705-ea4a-5517-9f5e-9828536dfdc0",
+              "name": "job",
+              "value": "={{ $json.query?.job }}",
+              "type": "string"
+            },
+            {
+              "id": "8869eeb7-637f-5c54-9c78-f2e41a82fd24",
+              "name": "file",
+              "value": "={{ $json.query?.file }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fefc6fa3-4f3e-51eb-8860-8217866e30b7",
+      "name": "Cấu hình file",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "955e2273-8e19-5daf-94c8-eb2b0bfed6e8",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d3a5cb8a-271a-5424-989b-6a89987effd7",
+      "name": "File hợp lệ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.apiUrl }}/jobs/{{ $json.job }}/files/{{ $json.file }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.JOB_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "file",
+              "outputPropertyName": "data",
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "a5b87fd7-d58f-5e62-9baa-65ab4db32d4b",
+      "name": "Tải file từ Job API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e85d8f95-c5c4-5916-a200-18902ee3c12e",
+              "leftValue": "={{ $json.statusCode === 200 && Boolean($binary?.data) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b7fe7bcc-cc4d-53fd-8c9b-1b3523381a35",
+      "name": "Có file?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Disposition",
+                "value": "=attachment; filename=\"{{ $('Cấu hình file').item.json.file }}\""
+              }
+            ]
+          }
+        }
+      },
+      "id": "96a2bfe8-22d4-5749-bd91-9959b5a0058f",
+      "name": "Trả file",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!doctype html><meta charset=\"utf-8\"><h1>Chưa có file này</h1><p>Job chưa chạy tới bước tạo file hoặc mã job sai.</p>",
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a9bafa30-f435-504b-ae99-16f3d5f8c3e1",
+      "name": "Không có file",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!doctype html><meta charset=\"utf-8\"><h1>Link không hợp lệ</h1>",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "efadf038-b2cb-56c7-953b-b5db228f1d65",
+      "name": "Từ chối tải",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        500
+      ]
+    }
+  ],
+  "connections": {
+    "Link duyệt / huỷ / chạy lại": {
+      "main": [
+        [
+          {
+            "node": "Cấu hình",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cấu hình": {
+      "main": [
+        [
+          {
+            "node": "Kiểm tra yêu cầu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kiểm tra yêu cầu": {
+      "main": [
+        [
+          {
+            "node": "Hợp lệ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hợp lệ?": {
+      "main": [
+        [
+          {
+            "node": "Gọi Job API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Từ chối",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gọi Job API": {
+      "main": [
+        [
+          {
+            "node": "Trang kết quả duyệt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trang kết quả duyệt": {
+      "main": [
+        [
+          {
+            "node": "Trả trang duyệt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link tải file": {
+      "main": [
+        [
+          {
+            "node": "Cấu hình file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cấu hình file": {
+      "main": [
+        [
+          {
+            "node": "File hợp lệ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File hợp lệ?": {
+      "main": [
+        [
+          {
+            "node": "Tải file từ Job API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Từ chối tải",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tải file từ Job API": {
+      "main": [
+        [
+          {
+            "node": "Có file?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có file?": {
+      "main": [
+        [
+          {
+            "node": "Trả file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Không có file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "errorWorkflow": "vdErrorAlert0000"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
