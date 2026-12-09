@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "kind": "authored_text_inputs_not_audio_ground_truth",
+  "language": "vi",
+  "expected_audio_duration_ms": null,
+  "model_inference_run": false,
+  "cases": [
+    {
+      "id": "vi_001",
+      "category": [
+        "short",
+        "diacritics"
+      ],
+      "text": "Xin chào, hôm nay bạn muốn đi đâu?",
+      "protected_terms": []
+    },
+    {
+      "id": "vi_002",
+      "category": [
+        "negation",
+        "money",
+        "name"
+      ],
+      "text": "Không, tôi chưa chuyển 1.250.000 đồng cho anh Minh.",
+      "protected_terms": [
+        "Không",
+        "chưa",
+        "1.250.000",
+        "Minh"
+      ]
+    },
+    {
+      "id": "vi_003",
+      "category": [
+        "date",
+        "time"
+      ],
+      "text": "Cuộc hẹn diễn ra lúc 08:30 ngày 15/10/2026.",
+      "protected_terms": [
+        "08:30",
+        "15/10/2026"
+      ]
+    },
+    {
+      "id": "vi_004",
+      "category": [
+        "proper_name"
+      ],
+      "text": "Nguyễn Thị Ánh và Trần Quốc Bảo sẽ gặp nhau ở Đà Nẵng.",
+      "protected_terms": [
+        "Nguyễn Thị Ánh",
+        "Trần Quốc Bảo",
+        "Đà Nẵng"
+      ]
+    },
+    {
+      "id": "vi_005",
+      "category": [
+        "decimal",
+        "unit"
+      ],
+      "text": "Nhiệt độ là 37,5 độ C; quãng đường còn lại dài 2,75 ki-lô-mét.",
+      "protected_terms": [
+        "37,5",
+        "2,75"
+      ]
+    },
+    {
+      "id": "vi_006",
+      "category": [
+        "negation",
+        "conditional"
+      ],
+      "text": "Nếu ngày mai trời không mưa, chúng ta mới khởi hành; còn hôm nay thì chưa.",
+      "protected_terms": [
+        "không",
+        "mới",
+        "chưa"
+      ]
+    },
+    {
+      "id": "vi_007",
+      "category": [
+        "long",
+        "split"
+      ],
+      "text": "Tôi đã nói với anh ấy rằng chúng ta cần kiểm tra lại danh sách trước khi khởi hành. Nguyễn Thị Ánh sẽ mang theo tài liệu, còn Trần Quốc Bảo phụ trách liên hệ với cửa hàng. Đừng chuyển tiền nếu chưa nhận được xác nhận, và nhớ gọi lại cho tôi ngay khi mọi việc đã hoàn tất.",
+      "protected_terms": [
+        "Nguyễn Thị Ánh",
+        "Trần Quốc Bảo",
+        "Đừng",
+        "chưa"
+      ]
+    },
+    {
+      "id": "vi_008",
+      "category": [
+        "punctuation",
+        "pause"
+      ],
+      "text": "Khoan đã... Bạn chắc chứ? Được, tôi sẽ kiểm tra lại!",
+      "protected_terms": []
+    },
+    {
+      "id": "vi_009",
+      "category": [
+        "quantity",
+        "contrast"
+      ],
+      "text": "Tôi đặt 12 chai nước, không phải 20 chai.",
+      "protected_terms": [
+        "12",
+        "không phải",
+        "20"
+      ]
+    },
+    {
+      "id": "vi_010",
+      "category": [
+        "alphanumeric"
+      ],
+      "text": "Mã đơn hàng là A123; số điện thoại liên hệ là 0901 234 567.",
+      "protected_terms": [
+        "A123",
+        "0901 234 567"
+      ]
+    }
+  ]
+}
