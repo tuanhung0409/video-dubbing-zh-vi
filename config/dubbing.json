@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "model_path": "models/tts/khanh-omnivoice",
+  "original_gain_db": -18.0,
+  "vietnamese_gain_db": 0.0,
+  "maximum_speed": 1.25,
+  "num_steps": 32,
+  "seed": 42,
+  "worker_timeout_seconds": 1800,
+  "reference_audio": null,
+  "reference_text": null
+}

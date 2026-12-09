@@ -1,0 +1,23 @@
+# Python environments (one per role: ui, asr, tts, api)
+/.venv-*/
+__pycache__/
+*.egg-info/
+/build/
+/dist/
+/.ruff_cache/
+/.mypy_cache/
+/.hypothesis/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+/config/app.json
+/config/.config-*.tmp
+
+# Models, media and job output stay local
+/models/
+/.cache/
+/work/
+/output/
+/tests/fixtures/local/

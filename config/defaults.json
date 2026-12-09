@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "translation": {
+    "provider": "gemini",
+    "translation_model": null,
+    "timeout_seconds": 60,
+    "concurrency": 1
+  },
+  "timing_policy": {
+    "padding_below": 0.85,
+    "stretch_until": 1.15,
+    "maximum_speed": 1.25,
+    "shortening_rounds": 2
+  },
+  "heavy_worker_concurrency": 1
+}

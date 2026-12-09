@@ -1,0 +1,7 @@
+# Job API env (.venv-api), Python 3.12. Install the project itself with: pip install --no-deps -e .
+pydantic==2.11.7
+fastapi==0.115.12
+uvicorn==0.34.3
+python-multipart==0.0.20
+# tests (fastapi.testclient)
+httpx==0.28.1
