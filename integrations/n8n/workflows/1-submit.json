@@ -1,0 +1,179 @@
+{
+  "id": "vdSubmitVideo001",
+  "name": "Dubbing 1 · Nhận video từ form",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Lồng tiếng video Trung → Việt",
+        "formDescription": "Tải video tiếng Trung (tối đa 180 giây). Hệ thống nhận dạng lời thoại, dịch sang tiếng Việt, đọc lồng tiếng rồi báo kết quả qua Telegram.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Video",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".mp4,.mov,.mkv,.avi,.webm",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Duyệt bản dịch trước khi lồng tiếng",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Có"
+                  },
+                  {
+                    "option": "Không"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "dubbing-submit",
+          "buttonLabel": "Gửi video"
+        }
+      },
+      "id": "08ba74cb-fcae-58c3-88d2-29c721ea8282",
+      "name": "Form gửi video",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ed6cd3c9-65b2-5784-b5bf-21f9cc49a16d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.JOB_API_URL }}/jobs/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.JOB_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "Video"
+            },
+            {
+              "name": "pause_after_translation",
+              "value": "={{ $json['Duyệt bản dịch trước khi lồng tiếng'] === 'Có' ? 'true' : 'false' }}"
+            },
+            {
+              "name": "callback_url",
+              "value": "={{ ($env.N8N_PUBLIC_URL || 'http://localhost:5678').replace(/\\/$/, '') + '/webhook/dubbing-events?token=' + encodeURIComponent($env.N8N_CALLBACK_TOKEN) }}"
+            }
+          ]
+        }
+      },
+      "id": "b27ba46e-7d9f-5599-99a4-1b69471f23fa",
+      "name": "Tạo job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "if ($json.error) {\n  return { json: { ok: false, title: 'Không gọi được Job API', message: `${$json.error.message ?? $json.error}. Kiểm tra API đã chạy và JOB_API_URL trong n8n.` } };\n}\nconst status = $json.statusCode;\nconst body = $json.body ?? {};\nif (status !== 200 && status !== 202) {\n  const detail = typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail ?? body);\n  return { json: { ok: false, title: `Không tạo được job (HTTP ${status})`, message: detail } };\n}\nconst job = body.job;\nconst review = job.options?.pause_after_translation;\nconst next = review\n  ? 'Khi dịch xong bạn sẽ nhận tin nhắn có link duyệt bản dịch.'\n  : 'Khi lồng tiếng xong bạn sẽ nhận tin nhắn có link tải video.';\nlet title = 'Đã nhận video';\nlet message = `File ${job.source?.name} — mã job ${job.id}. ${next}`;\nif (body.duplicate && job.status === 'succeeded') {\n  title = 'Video này đã được lồng tiếng';\n  message = `Nội dung trùng với job ${job.id} đã xong, nên không chạy lại. Link tải nằm trong tin nhắn hoàn thành của job đó.`;\n} else if (body.duplicate && job.status === 'awaiting_review') {\n  title = 'Video này đang chờ duyệt bản dịch';\n  message = `Nội dung trùng với job ${job.id}. Mở link duyệt trong tin nhắn trước đó để chạy tiếp.`;\n} else if (body.duplicate) {\n  title = 'Video này đang được xử lý';\n  message = `Nội dung trùng với job ${job.id} (trạng thái ${job.status}), nên không tạo job mới. ${next}`;\n}\nreturn { json: { ok: true, title, message, jobId: job.id, duplicate: body.duplicate } };\n"
+      },
+      "id": "cb7123e2-461e-50b3-bab4-74011cdb2d96",
+      "name": "Soạn trang kết quả",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "={{ $json.title }}",
+        "completionMessage": "={{ $json.message }}",
+        "options": {}
+      },
+      "id": "2632b250-6ee2-5eef-8b12-dce2b07b40f6",
+      "name": "Trang kết thúc",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        0
+      ],
+      "webhookId": "6d107d43-6189-5cd9-a2be-3543ec95b8ca"
+    }
+  ],
+  "connections": {
+    "Form gửi video": {
+      "main": [
+        [
+          {
+            "node": "Tạo job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tạo job": {
+      "main": [
+        [
+          {
+            "node": "Soạn trang kết quả",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soạn trang kết quả": {
+      "main": [
+        [
+          {
+            "node": "Trang kết thúc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "errorWorkflow": "vdErrorAlert0000"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
