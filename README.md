@@ -109,6 +109,8 @@ Sao chép `.env.example` thành `.env`, điền endpoint, model và key của d�
 curl.exe -H "X-API-Key: <key>" -F "file=@D:/videos/input.mp4" http://127.0.0.1:8765/jobs/upload
 ```
 
+Sau khi đã cài đặt và import workflow, nhấp đúp `start-all.cmd` để bật 9Router (qua `npx`), Job API, Docker và n8n cùng lúc; `stop-all.cmd` để tắt.
+
 n8n: `cd integrations/n8n; docker compose up -d; .\import-workflows.ps1`, rồi mở `http://localhost:5678/form/dubbing-submit` ([hướng dẫn](integrations/n8n/README.md)).
 
 ## Cấu trúc
