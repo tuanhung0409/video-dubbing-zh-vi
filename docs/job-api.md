@@ -80,14 +80,14 @@ Invoke-WebRequest http://127.0.0.1:8765/jobs/<id>/files/dubbed_video.mp4 -Header
 
 ## Tích hợp n8n
 
-Bộ workflow chạy được nằm ở [integrations/n8n](../integrations/n8n/README.md): `docker-compose.yml`, 5 workflow (form nhận video, xử lý callback, duyệt/tải file, giám sát `/health`, báo lỗi workflow) và script import. Tóm tắt luồng:
+Bộ workflow chạy được nằm ở [integrations/n8n](../integrations/n8n/README.md): `docker-compose.yml`, 6 workflow (form nhận video, nhận video từ thư mục Google Drive, xử lý callback, duyệt/tải file, giám sát `/health`, báo lỗi workflow) và script import. Tóm tắt luồng:
 
 1. **Form** → `POST /jobs/upload` kèm `callback_url` có token.
 2. **Webhook callback**: `awaiting_review` → gửi tin xem trước bản dịch kèm link duyệt; `succeeded` → gửi thời gian từng bước, số ký tự và link tải; `failed` mà `retryable` → chờ 60 s rồi `/retry` (tối đa 3 lần); lỗi hẳn → báo mã lỗi kèm link chạy lại.
 3. **Link duyệt/tải**: n8n gọi `/approve`, `/cancel`, `/retry`, `/files/{name}` thay người dùng, nên người dùng không cần API key.
 4. **Giám sát**: `GET /health` mỗi 5 phút, chỉ báo khi trạng thái đổi.
 
-Hướng mở rộng: lấy video từ Google Drive/Sheets, dùng AI Agent đối chiếu bản dịch với bảng thuật ngữ trước khi gọi `PUT /translation`, ghi `metrics` vào sheet chi phí.
+Hướng mở rộng: lấy danh sách video từ Google Sheets, dùng AI Agent đối chiếu bản dịch với bảng thuật ngữ trước khi gọi `PUT /translation`, ghi `metrics` vào sheet chi phí.
 
 **n8n chạy trong Docker:** container gọi API qua `http://host.docker.internal:8765`; Docker Desktop chuyển tiếp được tới API đang nghe `127.0.0.1`, nên không cần mở `0.0.0.0` (đã kiểm với Docker Desktop 29.4).
 

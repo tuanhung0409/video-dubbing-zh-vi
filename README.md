@@ -48,8 +48,9 @@ Video 156 giây, 71 câu thoại, máy RTX 2060 6 GB / RAM 16 GB, chạy qua Job
 - **Job API** (FastAPI): hàng đợi job cho n8n và script. Xem [docs/job-api.md](docs/job-api.md).
   - Một worker GPU, hàng đợi FIFO lưu trên đĩa, khởi động lại vẫn giữ.
   - Chạy tiếp từ bước hỏng (`retry`), kiểm 9Router trước khi dịch, chống chạy trùng theo SHA-256.
-- **Tự động hóa n8n** ([integrations/n8n](integrations/n8n/README.md)): docker-compose cùng 5 workflow.
-  - Form nhận video, tin nhắn xem trước bản dịch kèm link duyệt, tự retry lỗi tạm thời, link tải video/phụ đề.
+- **Tự động hóa n8n** ([integrations/n8n](integrations/n8n/README.md)): docker-compose cùng 6 workflow.
+  - Nhận video qua form hoặc tự nhận video mới tải lên một thư mục Google Drive (tuỳ chọn).
+  - Tin nhắn xem trước bản dịch kèm link duyệt, tự retry lỗi tạm thời, link tải video/phụ đề.
   - Giám sát `/health` chỉ báo khi trạng thái đổi; workflow riêng báo lỗi của các workflow khác.
   - Tùy chọn dừng sau bước dịch để người hoặc AI Agent duyệt, sửa bản dịch rồi `approve`.
   - `/health` kiểm GPU, môi trường, ffmpeg, dịch vụ dịch, ổ đĩa (503 khi chưa sẵn sàng).

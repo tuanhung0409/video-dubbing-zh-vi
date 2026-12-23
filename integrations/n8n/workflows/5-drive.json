@@ -1,0 +1,428 @@
+{
+  "id": "vdDriveWatch0005",
+  "name": "Dubbing 5 · Nhận video từ Google Drive",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "94541e7e-9f96-448a-83f0-9ac8ff9572ee",
+      "name": "Mỗi giờ",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mốc thời gian = lúc lần dò trước liệt kê xong thư mục, lưu trong static data của workflow.\n// Node này chỉ đọc mốc; node \"Chọn file cần xử lý\" ghi mốc mới sau khi Drive trả danh sách thành công,\n// nên nếu bước tìm file lỗi thì mốc cũ được giữ và lần sau dò lại cả khoảng thời gian đó.\nconst folderId = String($env.GDRIVE_FOLDER_ID ?? '').trim();\nif (!/^[\\w-]{10,}$/.test(folderId)) {\n  throw new Error('GDRIVE_FOLDER_ID trống hoặc sai định dạng: điền phần sau /folders/ trong link thư mục vào integrations/n8n/.env');\n}\nconst state = $getWorkflowStaticData('global');\nconst until = new Date().toISOString();\n// Lần chạy đầu chưa có mốc: nhận file tạo trong 1 giờ vừa qua.\nconst since = state.lastChecked ?? new Date(Date.now() - 3600 * 1000).toISOString();\nconst query = [\n  `'${folderId}' in parents`,\n  'trashed = false',\n  \"mimeType != 'application/vnd.google-apps.folder'\",\n  `createdTime > '${since}'`,\n  `createdTime <= '${until}'`,\n].join(' and ');\nreturn [{ json: { since, until, query } }];\n"
+      },
+      "id": "4e18ae17-d0c8-46e1-87b5-d304239d3d95",
+      "name": "Đọc mốc thời gian",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "={{ $json.query }}",
+        "returnAll": true,
+        "filter": {},
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "4971bf2f-81f3-45e9-a390-97d351fc93bd",
+      "name": "Tìm file mới trên Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": null,
+          "name": "Google Drive · lồng tiếng"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gộp file mới với hàng chờ thử lại, rồi ghi mốc mới. Static data được n8n lưu khi lần chạy kết thúc,\n// kể cả khi lỗi, nên file được ghi vào hàng chờ TRƯỚC khi gửi: lần chạy dừng giữa chừng thì lần sau gửi lại.\nconst { until } = $('Đọc mốc thời gian').first().json;\nconst state = $getWorkflowStaticData('global');\nconst pending = state.pending ?? {};\nconst maxMb = Number($env.JOB_API_MAX_UPLOAD_MB || 1024);\nconst maxAttempts = 3;\nconst videoExt = /\\.(mp4|mov|mkv|avi|webm)$/i;\n\nfor (const { json: f } of $input.all()) {\n  // Item rỗng khi thư mục không có file mới; ảnh, tài liệu… thì bỏ qua không báo.\n  if (!f.id || pending[f.id]) continue;\n  const isVideo = String(f.mimeType ?? '').startsWith('video/') || videoExt.test(f.name ?? '');\n  if (!isVideo) continue;\n  pending[f.id] = {\n    id: f.id,\n    name: f.name,\n    link: f.webViewLink ?? '',\n    createdTime: f.createdTime,\n    sizeMb: Math.round((Number(f.size ?? 0) / 1048576) * 10) / 10,\n    attempts: 0,\n  };\n}\n\nconst out = [];\nfor (const file of Object.values(pending)) {\n  if (file.sizeMb > maxMb) {\n    delete pending[file.id];\n    out.push({ json: { ...file, action: 'tooLarge', maxMb } });\n  } else if (file.attempts >= maxAttempts) {\n    // Chỉ xảy ra khi lần chạy trước dừng giữa chừng sau lần thử cuối.\n    delete pending[file.id];\n    out.push({ json: { ...file, action: 'giveUp', maxAttempts } });\n  } else {\n    file.attempts += 1;\n    out.push({ json: { ...file, action: 'process', maxAttempts } });\n  }\n}\nstate.pending = pending;\nstate.lastChecked = until;\nreturn out;\n"
+      },
+      "id": "797e2094-26bf-41b7-8958-6e7df1436325",
+      "name": "Chọn file cần xử lý",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "683f186b-4220-41e2-a1f6-eb494098dfa8",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "process",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f9ee2fd2-a727-47f2-b383-77c02092629d",
+      "name": "Cần tạo job?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "binaryPropertyName": "video"
+        }
+      },
+      "id": "6de1ff46-b88f-4ee0-98ca-7b163d84ed53",
+      "name": "Tải video từ Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        -100
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": null,
+          "name": "Google Drive · lồng tiếng"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.JOB_API_URL }}/jobs/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.JOB_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "video"
+            },
+            {
+              "name": "pause_after_translation",
+              "value": "={{ String($env.GDRIVE_PAUSE_AFTER_TRANSLATION ?? 'true').trim().toLowerCase() === 'false' ? 'false' : 'true' }}"
+            },
+            {
+              "name": "callback_url",
+              "value": "={{ ($env.N8N_PUBLIC_URL || 'http://localhost:5678').replace(/\\/$/, '') + '/webhook/dubbing-events?token=' + encodeURIComponent($env.N8N_CALLBACK_TOKEN) }}"
+            }
+          ]
+        }
+      },
+      "id": "bbd5473c-5743-421a-8f02-68ef25a454bc",
+      "name": "Tạo job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Gửi được (job mới hoặc video trùng) hay API từ chối hẳn (4xx) thì xoá khỏi hàng chờ.\n// Lỗi tạm thời (tải từ Drive lỗi, API không chạy, 5xx, 429) thì giữ lại để lần dò sau thử tiếp.\nconst file = $('Chọn file cần xử lý').item.json;\nconst state = $getWorkflowStaticData('global');\nconst pending = state.pending ?? (state.pending = {});\nconst where = `📁 ${file.name}${file.link ? `\\n${file.link}` : ''}`;\nconst status = $json.statusCode;\nconst body = $json.body ?? {};\n\nconst download = $('Tải video từ Drive').item.json;\nif (download.error || $json.error || !status || status >= 500 || status === 429) {\n  const errorText = (e) => e.message ?? (typeof e === 'string' ? e : JSON.stringify(e));\n  const reason = download.error\n    ? `Tải từ Drive lỗi: ${errorText(download.error)}`\n    : $json.error\n      ? `Không gọi được Job API: ${errorText($json.error)}`\n      : `Job API trả HTTP ${status}: ${typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail ?? body)}`;\n  if (file.attempts >= file.maxAttempts) {\n    delete pending[file.id];\n    return { json: { text: `⚠️ Bỏ qua video từ Drive sau ${file.attempts} lần thử\\n${where}\\n${reason}\\nTải file lên lại hoặc gửi qua form khi Job API sẵn sàng.` } };\n  }\n  return { json: { text: `⏳ Chưa gửi được video từ Drive (lần ${file.attempts}/${file.maxAttempts}), sẽ thử lại ở lần dò sau\\n${where}\\n${reason}` } };\n}\n\ndelete pending[file.id];\nif (status !== 200 && status !== 202) {\n  const detail = typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail ?? body);\n  return { json: { text: `⚠️ Job API từ chối video từ Drive (HTTP ${status})\\n${where}\\n${detail}` } };\n}\nconst job = body.job;\nconst next = job.options?.pause_after_translation\n  ? 'Khi dịch xong bạn sẽ nhận tin nhắn có link duyệt bản dịch.'\n  : 'Khi lồng tiếng xong bạn sẽ nhận tin nhắn có link tải video.';\nlet text = `📥 Đã nhận video từ Drive\\n${where}\\nMã job ${job.id}. ${next}`;\nif (body.duplicate && job.status === 'succeeded') {\n  text = `ℹ️ Video từ Drive trùng với job ${job.id} đã lồng tiếng xong, nên không chạy lại. Link tải nằm trong tin nhắn hoàn thành của job đó.\\n${where}`;\n} else if (body.duplicate && job.status === 'awaiting_review') {\n  text = `ℹ️ Video từ Drive trùng với job ${job.id} đang chờ duyệt bản dịch. Mở link duyệt trong tin nhắn trước đó để chạy tiếp.\\n${where}`;\n} else if (body.duplicate) {\n  text = `ℹ️ Video từ Drive trùng với job ${job.id} (trạng thái ${job.status}), nên không tạo job mới.\\n${where}`;\n}\nreturn { json: { text, jobId: job.id, duplicate: Boolean(body.duplicate) } };\n"
+      },
+      "id": "9b27ae4f-742e-4c0a-8681-c59c927be591",
+      "name": "Ghi kết quả và soạn tin",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const where = `📁 ${$json.name}${$json.link ? `\\n${$json.link}` : ''}`;\nconst text = $json.action === 'tooLarge'\n  ? `⚠️ Bỏ qua video trên Drive vì quá lớn (${$json.sizeMb} MB, giới hạn ${$json.maxMb} MB)\\n${where}`\n  : `⚠️ Bỏ qua video từ Drive sau ${$json.attempts} lần thử (lần chạy trước dừng giữa chừng)\\n${where}\\nTải file lên lại hoặc gửi qua form.`;\nreturn { json: { text } };\n"
+      },
+      "id": "0f3f93e7-f306-4d7e-8c11-59c167b74fad",
+      "name": "Soạn tin bỏ qua",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "12bdfed6-fd29-41e5-a86c-01fa4145943c",
+              "leftValue": "={{ Boolean($env.TELEGRAM_BOT_TOKEN && $env.TELEGRAM_CHAT_ID) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c810ef7d-906d-4f90-89ea-d39cb2425662",
+      "name": "Có Telegram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, text: $json.text.slice(0, 4000), disable_web_page_preview: true }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "6bde181c-587d-4c6e-84c3-c229e25fd821",
+      "name": "Gửi Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        -100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {},
+      "id": "4c3fca9b-74bb-44a0-a502-a41ed1e0a047",
+      "name": "Chỉ ghi log",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Mỗi giờ": {
+      "main": [
+        [
+          {
+            "node": "Đọc mốc thời gian",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Đọc mốc thời gian": {
+      "main": [
+        [
+          {
+            "node": "Tìm file mới trên Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tìm file mới trên Drive": {
+      "main": [
+        [
+          {
+            "node": "Chọn file cần xử lý",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chọn file cần xử lý": {
+      "main": [
+        [
+          {
+            "node": "Cần tạo job?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cần tạo job?": {
+      "main": [
+        [
+          {
+            "node": "Tải video từ Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn tin bỏ qua",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tải video từ Drive": {
+      "main": [
+        [
+          {
+            "node": "Tạo job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tạo job": {
+      "main": [
+        [
+          {
+            "node": "Ghi kết quả và soạn tin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi kết quả và soạn tin": {
+      "main": [
+        [
+          {
+            "node": "Có Telegram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soạn tin bỏ qua": {
+      "main": [
+        [
+          {
+            "node": "Có Telegram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có Telegram?": {
+      "main": [
+        [
+          {
+            "node": "Gửi Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chỉ ghi log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "errorWorkflow": "vdErrorAlert0000"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
